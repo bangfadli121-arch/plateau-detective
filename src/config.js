@@ -1,7 +1,7 @@
 // Public configuration only — NO secrets here, ever.
 // Fill clientId + workerUrl after deploy; secret lives in Worker env.
 window.PlateauConfig = {
-  clientId: '', // Hevy OAuth client id (public identifier, set after portal rename)
+  clientId: '0b62d232a3bd0ccd2a1ea77c17d1886e', // public Hevy OAuth client id
   workerUrl: 'https://plateau-detective.bangfadli121.workers.dev',
   // Subpath-aware (GitHub Pages project sites live under /<repo>/):
   // app base = current path minus index.html / oauth/callback tail.
