@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Plateau Detective — one-time secret bootstrap</title>
+<body style="font-family:system-ui;max-width:560px;margin:40px auto;padding:0 16px">
+<h1>One-time secret bootstrap</h1>
+<p>Paste the one-time token, the public client ID, and the client secret shown
+once in the Hevy Developer Portal. They are sent over HTTPS to the
+Plateau Detective Worker and stored server-side. This page is deleted after use.</p>
+<label>One-time token<br><input id="token" type="password" style="width:100%"></label><br><br>
+<label>Client ID (public)<br><input id="cid" type="text" style="width:100%"></label><br><br>
+<label>Client secret<br><input id="secret" type="password" style="width:100%"></label><br><br>
+<button id="go">Store secret in Worker</button>
+<p id="out"></p>
+<script>
+document.getElementById('go').onclick = async () => {
+  const out = document.getElementById('out');
+  out.textContent = 'Storing…';
+  try {
+    const r = await fetch('https://plateau-detective.bangfadli121.workers.dev/bootstrap', {
+      method: 'POST', headers: {'content-type':'application/json'},
+      body: JSON.stringify({
+        token: document.getElementById('token').value.trim(),
+        client_id: document.getElementById('cid').value.trim(),
+        client_secret: document.getElementById('secret').value.trim(),
+      })});
+    const b = await r.json().catch(() => ({}));
+    out.textContent = b.ok ? 'BOOTSTRAP OK — secret stored server-side.' : ('BOOTSTRAP FAILED: ' + (b.error || r.status));
+    if (b.ok) { document.getElementById('secret').value=''; document.getElementById('token').value=''; }
+  } catch (e) { out.textContent = 'BOOTSTRAP FAILED: ' + e.message; }
+};
+</script>
+</body>
