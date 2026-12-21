@@ -28,13 +28,20 @@ cd app && python3 -m http.server 8765   # open http://127.0.0.1:8765 (demo mode)
 node --test tests/engine.test.mjs
 ```
 
-## Deploy checklist
-Full runbook: DEPLOY.md. Short version:
-1. Secure client secret into `~/.config/hevy-labs/credentials.json` (mode 600, outside repo) via secure-entry card, or rotate in portal if lost.
-2. Portal: rename app "Plateau Detective", add scope read-exercise,
-   redirect URIs: production `https://bangfadli121-arch.github.io/plateau-detective/oauth/callback` + `http://127.0.0.1:8765/oauth/callback`.
-3. `wrangler deploy` worker; secrets via stdin from the 600 file (see DEPLOY.md).
-4. Fill `src/config.js` clientId + workerUrl (public values only).
-5. Authorize/token URLs verified vs developers.hevy.com/authentication 20 Dec 2026
-   (token = https://hevy.com/api/token; scopes live on the portal app).
-6. OAuth end-to-end with own account; seed real workouts for validation.
+## Deploy status (21 Dec 2026 — LIVE, OAuth verified)
+- Frontend: https://bangfadli121-arch.github.io/plateau-detective/ (GitHub Pages, repo bangfadli121-arch/plateau-detective)
+- Worker: https://plateau-detective.bangfadli121.workers.dev (Cloudflare free tier, KV TOKENS for refresh rotation)
+- Portal app "Plateau Detective" (client_id 9e6f805f345e49654bea9ba3548a9e9e),
+  scopes read-workout + read-profile + read-exercise (fixed at creation —
+  portal has no rename/scope edit, so a new app replaced the test app, which was deleted).
+  Redirects: production /oauth/callback + http://127.0.0.1:8765/oauth/callback.
+- OAuth end-to-end verified 21 Dec 2026 with fit_tricep69939: consent shows
+  Plateau Detective, read-only scopes; site shows "Connected as fit_tricep69939"
+  and the honest empty state (account has no workouts yet). 1 of 10 connected.
+- Client secret: stored server-side in Worker KV via a one-time bootstrap
+  (endpoint + form deleted/disabled after use) because the Cloudflare dashboard
+  had no saved login and SSO failed. It never entered chat, repo, or logs.
+  TODO when dashboard access exists: move it to env secret_text
+  HEVY_CLIENT_SECRET (env takes precedence in worker.js), delete the KV entry,
+  and keep a local ~/.config/hevy-labs/credentials.json (mode 600) copy if wanted.
+- Next: seed real workouts for validation; submit target 15 Jan 2027.
