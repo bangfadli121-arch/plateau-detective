@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Connecting Hevy…</title>
+<script>
+  // Static-host OAuth landing: forward code+state to the app root.
+  // Registered redirect URI is <app-base>/oauth/callback (no trailing slash
+  // needed in the portal if the host redirects to the directory; register
+  // the exact final URL the portal accepts — see DEPLOY.md).
+  location.replace('../../' + location.search);
+</script>
+<p>Connecting Hevy…</p>
