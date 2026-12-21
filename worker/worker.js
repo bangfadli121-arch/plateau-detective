@@ -25,6 +25,24 @@ export default {
     const json = (obj, status = 200) => new Response(JSON.stringify(obj),
       { status, headers: { ...cors, 'content-type': 'application/json' } });
 
+    // One-time bootstrap: the Hevy secret is shown once in the portal and the
+    // Cloudflare dashboard has no saved login, so the browser pastes it here
+    // over HTTPS with a one-time token; it is stored server-side in KV and
+    // never returned. Disabled once done or when BOOTSTRAP_TOKEN is removed.
+    // Migrate to env secret_text (HEVY_CLIENT_SECRET) when dashboard access
+    // exists, then delete the KV entry — env takes precedence below.
+    if (url.pathname === '/bootstrap' && req.method === 'POST') {
+      if (!env.BOOTSTRAP_TOKEN || !env.TOKENS) return json({ error: 'bootstrap_disabled' }, 403);
+      if (await env.TOKENS.get('bootstrap_done')) return json({ error: 'bootstrap_done' }, 403);
+      const { token, client_id, client_secret } = await req.json().catch(() => ({}));
+      if (!token || token !== env.BOOTSTRAP_TOKEN) return json({ error: 'bad_token' }, 403);
+      if (!client_id || !client_secret) return json({ error: 'missing_fields' }, 400);
+      await env.TOKENS.put('hevy_client_id', client_id);
+      await env.TOKENS.put('hevy_client_secret', client_secret);
+      await env.TOKENS.put('bootstrap_done', new Date().toISOString());
+      return json({ ok: true });
+    }
+
     if (url.pathname === '/oauth/token' && req.method === 'POST') {
       const { code, redirect_uri } = await req.json().catch(() => ({}));
       if (!code) return json({ error: 'missing_code' }, 400);
@@ -76,12 +94,13 @@ export default {
 };
 
 async function exchange(env, params) {
+  const client_id = env.HEVY_CLIENT_ID || (env.TOKENS && await env.TOKENS.get('hevy_client_id'));
+  const client_secret = env.HEVY_CLIENT_SECRET || (env.TOKENS && await env.TOKENS.get('hevy_client_secret'));
+  if (!client_id || !client_secret) return { ok: false, body: {} };
   const r = await fetch(TOKEN_URL, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: env.HEVY_CLIENT_ID, client_secret: env.HEVY_CLIENT_SECRET, ...params,
-    }),
+    body: new URLSearchParams({ client_id, client_secret, ...params }),
   });
   const body = await r.json().catch(() => ({}));
   return { ok: r.ok && !!body.access_token, body };
