@@ -1,0 +1,13 @@
+name = "plateau-detective"
+main = "worker.js"
+compatibility_date = "2026-12-19"
+
+[vars]
+ALLOWED_ORIGIN = "https://bangfadli121-arch.github.io"
+ALLOWED_REDIRECT_URIS = "https://bangfadli121-arch.github.io/plateau-detective/oauth/callback,http://127.0.0.1:8765/oauth/callback"
+
+# Secrets — set with: wrangler secret put HEVY_CLIENT_ID / HEVY_CLIENT_SECRET
+# NEVER commit real values. Optional KV for refresh-token rotation:
+# [[kv_namespaces]]
+# binding = "TOKENS"
+# id = "<kv-namespace-id>"
